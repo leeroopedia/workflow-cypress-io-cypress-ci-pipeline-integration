@@ -1,0 +1,42 @@
+# Cypress CI Pipeline Configuration
+# Override these defaults via CLI flags or environment variables.
+
+# Project settings
+project:
+  directory: "."               # Path to the Cypress project
+  config_file: null            # Custom cypress.config file path
+
+# Browser configuration
+browser: "electron"            # Options: electron, chrome, firefox, edge
+
+# Test execution
+execution:
+  spec: null                   # Glob pattern for specs (null = all specs)
+  headed: false                # Run with visible browser window
+  quiet: false                 # Suppress Cypress output
+  timeout: 600                 # Max seconds per spec file
+
+# Cypress Cloud recording
+recording:
+  enabled: false               # Set to true to enable recording
+  project_id: null             # Cloud project ID (or set in cypress.config)
+  # record_key: loaded from CYPRESS_RECORD_KEY env var (never put keys in config)
+
+# Parallelization
+parallel:
+  enabled: false               # Set to true for parallel execution
+  group: null                  # Group name (e.g., "e2e-chrome")
+  tag: null                    # Comma-separated tags
+  auto_cancel_after_failures: null  # Cancel after N failures (null = disabled)
+
+# Reporting
+reporting:
+  format: "spec"               # Options: spec, junit, json
+  output_dir: null             # Directory for report files
+  reporter_options: {}         # Additional reporter options
+
+# Installation
+install:
+  skip: false                  # Skip Cypress binary installation
+  force: false                 # Force reinstall
+  version: null                # Specific Cypress version (null = from package.json)

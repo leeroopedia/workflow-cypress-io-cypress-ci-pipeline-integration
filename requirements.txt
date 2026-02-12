@@ -1,0 +1,6 @@
+# Cypress CI Pipeline Integration - Dependencies
+# Core dependencies (all from Python standard library - no external packages required)
+# The pipeline uses only stdlib modules: subprocess, json, logging, pathlib, xml, etc.
+
+# Testing dependencies
+pytest>=7.0.0

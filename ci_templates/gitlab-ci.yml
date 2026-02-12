@@ -1,0 +1,51 @@
+# GitLab CI configuration for Cypress CI pipeline
+# Copy this file to .gitlab-ci.yml in your project
+
+stages:
+  - install
+  - test
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  CYPRESS_CACHE_FOLDER: "$CI_PROJECT_DIR/.cypress-cache"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .npm/
+    - .cypress-cache/
+    - node_modules/
+
+install:
+  stage: install
+  image: cypress/browsers:latest
+  script:
+    - npm ci
+    - npx cypress verify
+  artifacts:
+    paths:
+      - node_modules/
+      - .cypress-cache/
+
+cypress:
+  stage: test
+  image: cypress/browsers:latest
+  # Set parallel for multiple runners
+  # parallel: 4
+  script:
+    - npx cypress run
+        --browser chrome
+        --record
+        --parallel
+        --ci-build-id $CI_PIPELINE_ID
+        --group "e2e"
+  artifacts:
+    when: always
+    paths:
+      - cypress/screenshots/
+      - cypress/videos/
+    reports:
+      junit: results/*.xml
+    expire_in: 7 days
+  variables:
+    CYPRESS_RECORD_KEY: $CYPRESS_RECORD_KEY

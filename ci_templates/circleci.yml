@@ -1,0 +1,65 @@
+# CircleCI configuration for Cypress CI pipeline
+# Copy this file to .circleci/config.yml in your project
+
+version: 2.1
+
+orbs:
+  cypress: cypress-io/cypress@3
+
+executors:
+  cypress-executor:
+    docker:
+      - image: cypress/browsers:latest
+    working_directory: ~/app
+
+jobs:
+  install:
+    executor: cypress-executor
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - deps-v1-{{ checksum "package-lock.json" }}
+            - deps-v1-
+      - run: npm ci
+      - save_cache:
+          key: deps-v1-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
+            - ~/.cache/Cypress
+      - persist_to_workspace:
+          root: ~/
+          paths:
+            - app
+            - .cache/Cypress
+
+  test:
+    executor: cypress-executor
+    # Set parallelism for multiple containers
+    parallelism: 1
+    steps:
+      - attach_workspace:
+          at: ~/
+      - run:
+          name: Run Cypress tests
+          command: |
+            npx cypress run \
+              --browser chrome \
+              --record \
+              --parallel \
+              --group "e2e" \
+              --ci-build-id ${CIRCLE_WORKFLOW_ID}
+      - store_test_results:
+          path: results
+      - store_artifacts:
+          path: cypress/screenshots
+      - store_artifacts:
+          path: cypress/videos
+
+workflows:
+  test:
+    jobs:
+      - install
+      - test:
+          requires:
+            - install
